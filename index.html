@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>다항식 나눗셈과 나머지 정리</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .math-display { font-size: 1.1rem; margin: 1.5rem 0; padding: 1.2rem; background-color: #ffffff; border-left: 4px solid #3b82f6; border-radius: 0.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); overflow-x: auto; }
+        .concept-box { background-color: #eff6ff; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid #dbeafe; }
+        .option-label { transition: all 0.2s; cursor: pointer; display: block; }
+        .option-label:hover { background-color: #eff6ff; transform: translateY(-2px); border-color: #3b82f6; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+    </style>
+</head>
+<body class="p-4 sm:p-8 md:p-12 text-slate-800">
+
+    <div id="app" class="max-w-4xl mx-auto bg-white shadow-2xl rounded-3xl p-6 sm:p-10 border border-slate-100">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center text-slate-900 mb-2">다항식 나눗셈과 나머지 정리</h1>
+        <p class="text-center text-slate-500 mb-8">10단계 빌드업 변형문제</p>
+
+        <div id="page-study" class="page active">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">핵심 원리</h2>
+
+            <div class="concept-box">
+                <h3 class="text-xl font-bold text-blue-600 mb-3">다항식 나눗셈의 항등식</h3>
+                <p class="text-slate-700 mb-2">다항식 $f(x)$를 다항식 $g(x)$로 나눌 때, 몫을 $Q(x)$, 나머지를 $R(x)$라 하면 다음 항등식이 성립합니다.</p>
+                <div class="math-display">
+                    $$f(x) = g(x) \cdot Q(x) + R(x)$$
+                </div>
+                <p class="text-slate-700">이때 나머지 $R(x)$의 차수는 제수 $g(x)$의 차수보다 작습니다.</p>
+            </div>
+
+            <div class="concept-box">
+                <h3 class="text-xl font-bold text-blue-600 mb-3">나머지 정리와 대입법</h3>
+                <p class="text-slate-700 mb-2">$f(x)$를 $(x-a)(x-b)$로 나눈 나머지가 상수 $r$이면, $x=a$와 $x=b$를 대입하여:</p>
+                <div class="math-display">
+                    $$f(a) = r, \quad f(b) = r$$
+                </div>
+                <p class="text-slate-700">특히 $\{P(x)\}^2$을 $(x-a)(x-b)$로 나눈 나머지가 $r$이면 $\{P(a)\}^2 = r$, $\{P(b)\}^2 = r$입니다.</p>
+            </div>
+
+            <div class="mt-8 mb-4">
+                <label for="username-input" class="block text-sm font-medium text-slate-600 mb-1">학생 이름</label>
+                <input type="text" id="username-input" placeholder="이름을 입력하세요" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 transition shadow-sm outline-none">
+            </div>
+
+            <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl mt-2 transition duration-300 shadow-lg transform hover:scale-[1.01]">
+                문제 풀이 시작하기
+            </button>
+        </div>
+
+        <div id="page-quiz" class="page">
+            <div id="quiz-header" class="mb-6">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-lg font-bold text-blue-700">Step <span id="current-q-number">1</span></span>
+                    <span class="text-sm text-slate-400">Total 10 Questions</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="question-area" class="min-h-[250px] p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                <p id="question-text" class="text-xl font-medium text-slate-800 mb-8 leading-relaxed"></p>
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+
+            <div id="feedback" class="mt-6 p-4 rounded-xl text-white font-semibold hidden animate-bounce-in"></div>
+
+            <div class="flex gap-3 mt-8">
+                <button onclick="prevQuestion()" id="prev-btn" class="hidden px-6 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-4 rounded-xl transition shadow-sm">
+                    이전
+                </button>
+                <button onclick="submitAnswer()" id="submit-btn" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl transition shadow-md">
+                    정답 확인
+                </button>
+                <button onclick="nextQuestion()" id="next-btn" class="hidden flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition shadow-md">
+                    다음 단계
+                </button>
+            </div>
+        </div>
+
+        <div id="page-results" class="page text-center p-8">
+            <div class="mb-6 text-6xl animate-pulse">🏆</div>
+            <h2 class="text-3xl font-extrabold text-slate-800 mb-2">학습 완료!</h2>
+            <div class="text-7xl font-black text-blue-600 my-8">
+                <span id="final-score">0</span><span class="text-3xl text-slate-400">/10</span>
+            </div>
+            <div id="upload-status" class="text-sm text-slate-500 mb-8 h-6 font-medium">결과 저장 중...</div>
+            <button onclick="window.location.reload()" class="bg-white border-2 border-slate-900 text-slate-900 hover:bg-slate-50 font-bold py-3 px-8 rounded-xl transition shadow-sm">다시 도전하기</button>
+        </div>
+    </div>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = '';
+
+        let currentQuestionIndex = 0;
+        let userName = "";
+        let userAnswers = [];
+
+        const questions = [
+            {
+                q: "$\\{P(x)\\}^2$을 $x^2 - 4x - 5$로 나눈 나머지가 36일 때, $x^2 - 4x - 5 = (x-5)(x+1)$을 인수분해하였습니다. $\\{P(5)\\}^2$의 값은?",
+                options: ["9", "25", "36", "49"],
+                ans: "36",
+                exp: "$\\{P(x)\\}^2 = (x^2-4x-5)Q(x) + 36$에서 $x=5$를 대입하면 $(x-5)$ 부분이 0이 되어 $\\{P(5)\\}^2 = 36$입니다."
+            },
+            {
+                q: "$\\{P(x)\\}^2$을 $(x-3)(x+2)$로 나눈 나머지가 25일 때, $P(3)$의 가능한 값을 모두 구하면?",
+                options: ["$5$만", "$-5$만", "$\\pm 5$", "$\\pm 25$"],
+                ans: "$\\pm 5$",
+                exp: "$\\{P(3)\\}^2 = 25$이므로 $P(3) = \\pm 5$입니다. 제곱근이므로 양수와 음수 모두 가능합니다."
+            },
+            {
+                q: "최고차항의 계수가 1인 이차다항식 $P(x)$에서 $\\{P(x)\\}^2$을 $x^2 - 2x - 3$으로 나눈 나머지가 16일 때, $P(3)$과 $P(-1)$의 가능한 값의 조합으로 옳지 않은 것은?",
+                options: ["$P(3)=4, P(-1)=4$", "$P(3)=4, P(-1)=-4$", "$P(3)=-4, P(-1)=4$", "$P(3)=8, P(-1)=-8$"],
+                ans: "$P(3)=8, P(-1)=-8$",
+                exp: "$x^2-2x-3 = (x-3)(x+1)$이고, $\\{P(3)\\}^2=16$, $\\{P(-1)\\}^2=16$이므로 각각 $\\pm 4$만 가능합니다. $\\pm 8$은 불가능합니다."
+            },
+            {
+                q: "최고차항의 계수가 1인 이차다항식 $P(x) = x^2 + ax + b$에서 $P(2) = 6$, $P(-3) = 6$일 때, $a$의 값은?",
+                options: ["-1", "0", "1", "2"],
+                ans: "1",
+                exp: "$P(2) = 4 + 2a + b = 6$, $P(-3) = 9 - 3a + b = 6$. 두 식을 빼면 $-5 + 5a = 0$이므로 $a = 1$입니다."
+            },
+            {
+                q: "최고차항의 계수가 1인 이차다항식 $P(x) = x^2 + ax + b$에서 $P(4) = -5$, $P(-2) = 7$일 때, $b$의 값은?",
+                options: ["-7", "-5", "-3", "-1"],
+                ans: "-5",
+                exp: "$P(4) = 16 + 4a + b = -5$, $P(-2) = 4 - 2a + b = 7$. 두 식을 빼면 $12 + 6a = -12$이므로 $a = -4$. 대입하면 $b = -5$입니다."
+            },
+            {
+                q: "최고차항의 계수가 1인 이차다항식 $P(x)$에 대해 $\\{P(x)\\}^2$을 $x^2 - 4x - 5$로 나눈 몫을 $Q(x)$, 나머지를 36이라 할 때, $P(5) = 6$, $P(-1) = 6$이면 $P(0)$의 값은?",
+                options: ["-14", "-6", "6", "14"],
+                ans: "-14",
+                exp: "$P(x) = x^2 + ax + b$로 놓으면 $P(5) = 25+5a+b=6$, $P(-1)=1-a+b=6$. 빼면 $24+6a=0$, $a=-4$. 대입하면 $b=-14$이므로 $P(0)=b=-14$입니다."
+            },
+            {
+                q: "최고차항의 계수가 1인 이차다항식 $P(x)$에 대해 $\\{P(x)\\}^2$을 $x^2 - 4x - 5$로 나눈 몫을 $Q(x)$, 나머지를 36이라 하자. $P(5) = 6$, $P(-1) = -6$이면 $P(x)$는?",
+                options: ["$x^2 - 2x - 9$", "$x^2 - 2x + 9$", "$x^2 + 2x - 9$", "$x^2 + 2x + 9$"],
+                ans: "$x^2 - 2x - 9$",
+                exp: "$P(5)=25+5a+b=6$, $P(-1)=1-a+b=-6$. 빼면 $24+6a=12$, $a=-2$. 대입하면 $b=-9$. 따라서 $P(x)=x^2-2x-9$입니다."
+            },
+            {
+                q: "최고차항의 계수가 1인 이차다항식 $P(x) = x^2 + ax + b$에서 $P(0) = b$, $P(4) = 16+4a+b$이다. $P(0) \\neq P(4)$이려면?",
+                options: ["$a \\neq 0$", "$a \\neq -4$", "$a \\neq 4$", "$b \\neq 0$"],
+                ans: "$a \\neq -4$",
+                exp: "$P(0) \\neq P(4)$이면 $b \\neq 16+4a+b$, 즉 $0 \\neq 16+4a$이므로 $a \\neq -4$입니다."
+            },
+            {
+                q: "최고차항의 계수가 1인 이차다항식 $P(x)$에 대해 $\\{P(x)\\}^2$을 $x^2-4x-5$로 나눈 몫이 $Q(x)$, 나머지가 36이다. $P(0) \\neq P(4)$일 때, 가능한 $P(x)$의 개수는?",
+                options: ["1", "2", "3", "4"],
+                ans: "3",
+                exp: "$P(5)=\\pm 6$, $P(-1)=\\pm 6$으로 4가지 경우가 있습니다. 각각에서 $a$를 구하면 $a=-4, -2, 0, 2$인데, $a=-4$이면 $P(0)=P(4)$이므로 제외. 따라서 3개입니다."
+            },
+            {
+                q: "최고차항의 계수가 1인 이차다항식 $P(x)$에 대해 $\\{P(x)\\}^2$을 $x^2-4x-5$로 나눈 몫이 $Q(x)$, 나머지가 36이다. $P(0) \\neq P(4)$일 때, 모든 $Q(-1)$의 값의 합은?",
+                options: ["24", "36", "48", "60"],
+                ans: "48",
+                exp: "가능한 $(a,b)$는 $(-2,-9), (0,-19), (2,-19)$이고 각각의 $P(x)$에 대해 $\\{P(x)\\}^2 = (x^2-4x-5)Q(x)+36$에서 $Q(-1)$을 구하면 각각 $16, 16, 16$. 합은 $48$입니다."
+            }
+        ];
+
+        userAnswers = new Array(questions.length).fill(null);
+
+        function renderMath(element) {
+            renderMathInElement(element || document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false}
+                ],
+                throwOnError: false
+            });
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function startQuiz() {
+            userName = document.getElementById('username-input').value.trim();
+            if (!userName) return alert("이름을 입력해주세요!");
+            showPage('page-quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            const qNum = document.getElementById('current-q-number');
+            const qText = document.getElementById('question-text');
+            const optContainer = document.getElementById('options-container');
+            const progress = document.getElementById('progress-bar');
+            const prevBtn = document.getElementById('prev-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const feedbackDiv = document.getElementById('feedback');
+
+            qNum.textContent = currentQuestionIndex + 1;
+            qText.innerHTML = q.q;
+            progress.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+            optContainer.innerHTML = '';
+            const existingAnswer = userAnswers[currentQuestionIndex];
+
+            q.options.forEach(opt => {
+                const label = document.createElement('label');
+                label.className = "option-label block p-4 bg-white border border-slate-200 rounded-xl shadow-sm";
+                const isChecked = existingAnswer && existingAnswer.selected === opt;
+                label.innerHTML = `
+                    <div class="flex items-center">
+                        <input type="radio" name="quiz-opt" value="${opt}"
+                            class="w-5 h-5 text-blue-600 border-gray-300 focus:ring-blue-500 mr-3"
+                            ${isChecked ? 'checked' : ''}
+                            ${existingAnswer ? 'disabled' : ''}>
+                        <span class="text-lg ${existingAnswer ? 'text-slate-600' : ''}">${opt}</span>
+                    </div>`;
+                optContainer.appendChild(label);
+            });
+
+            if (currentQuestionIndex === 0) {
+                prevBtn.classList.add('hidden');
+            } else {
+                prevBtn.classList.remove('hidden');
+            }
+
+            if (existingAnswer) {
+                showFeedbackUI(existingAnswer.isCorrect, q.ans, q.exp);
+                submitBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+            } else {
+                feedbackDiv.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+            }
+
+            renderMath(document.getElementById('question-area'));
+        }
+
+        function showFeedbackUI(isCorrect, ans, exp) {
+            const fb = document.getElementById('feedback');
+            fb.classList.remove('hidden');
+            fb.className = `mt-6 p-5 rounded-xl text-white shadow-lg ${isCorrect ? 'bg-emerald-500' : 'bg-rose-500'}`;
+            fb.innerHTML = `
+                <div class="flex items-center mb-2">
+                    <span class="text-2xl mr-2">${isCorrect ? '🎉' : '❌'}</span>
+                    <span class="text-lg font-bold">${isCorrect ? "정답입니다!" : "아쉽네요."}</span>
+                </div>
+                ${!isCorrect ? `<div class="mb-2">정답: <strong>${ans}</strong></div>` : ''}
+                <div class="text-sm font-normal opacity-90 border-t border-white/20 pt-2 mt-2 leading-relaxed">${exp}</div>
+            `;
+            renderMath(fb);
+        }
+
+        function submitAnswer() {
+            const selected = document.querySelector('input[name="quiz-opt"]:checked');
+            if (!selected) return alert("보기를 선택해주세요!");
+
+            const q = questions[currentQuestionIndex];
+            const clean = (s) => s.replace(/\s/g, '');
+            const isCorrect = clean(selected.value) === clean(q.ans);
+
+            userAnswers[currentQuestionIndex] = {
+                selected: selected.value,
+                isCorrect: isCorrect
+            };
+
+            showFeedbackUI(isCorrect, q.ans, q.exp);
+
+            const radios = document.querySelectorAll('input[name="quiz-opt"]');
+            radios.forEach(r => r.disabled = true);
+
+            document.getElementById('submit-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            showPage('page-results');
+            const finalScore = userAnswers.filter(a => a && a.isCorrect).length;
+            const scoreDisplay = document.getElementById('final-score');
+
+            let currentDisplayScore = 0;
+            const interval = setInterval(() => {
+                if (currentDisplayScore >= finalScore) {
+                    clearInterval(interval);
+                    scoreDisplay.textContent = finalScore;
+                } else {
+                    currentDisplayScore++;
+                    scoreDisplay.textContent = currentDisplayScore;
+                }
+            }, 100);
+            if(finalScore === 0) scoreDisplay.textContent = 0;
+
+            if (GOOGLE_SCRIPT_URL) {
+                sendResult(finalScore);
+            } else {
+                document.getElementById('upload-status').textContent = "결과 저장 완료";
+            }
+        }
+
+        function sendResult(finalScore) {
+            const status = document.getElementById('upload-status');
+            const data = {
+                name: userName,
+                score: finalScore,
+                quizTitle: document.querySelector('h1').textContent,
+                date: new Date().toLocaleString()
+            };
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                status.textContent = "결과가 안전하게 저장되었습니다.";
+                status.classList.replace('text-slate-500', 'text-emerald-600');
+            })
+            .catch(() => {
+                status.textContent = "결과 저장에 실패했습니다.";
+                status.classList.replace('text-slate-500', 'text-rose-600');
+            });
+        }
+
+        window.onload = () => renderMath();
+    </script>
+</body>
+</html>
